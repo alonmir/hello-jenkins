@@ -1,18 +1,22 @@
 pipeline {
   agent any
   options { timestamps() }
+
   stages {
     stage('Checkout') {
       steps {
-        // כשנריץ "Pipeline from SCM" ג'נקינס יעשה checkout לבד.
-        echo 'Checked out from Git by Jenkins'
+        // מושך את הקוד מהרפו שמוגדר ל־job (Pipeline from SCM)
+        checkout scm
+        sh 'pwd && ls -R'
       }
     }
+
     stage('Build') {
       steps {
         sh 'mkdir -p out && javac -d out src/Hello.java'
       }
     }
+
     stage('Test') {
       steps {
         sh '''
@@ -27,8 +31,10 @@ pipeline {
       }
     }
   }
+
   post {
     success { echo '✅ Build & Test passed' }
     failure { echo '❌ Build or Test failed' }
   }
 }
+
